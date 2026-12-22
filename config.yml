@@ -1,0 +1,389 @@
+# ============================================================================
+#  JavalinMC - Configuration
+# ============================================================================
+#  This file controls the embedded Javalin web server.
+#  Changes are applied with: /javalinmc reload
+# ----------------------------------------------------------------------------
+
+webserver:
+  # The address the web server binds to.
+  #   127.0.0.1  -> only this machine can reach it (safe default)
+  #   0.0.0.0    -> everyone on your network / the internet can reach it
+  host: "0.0.0.0"
+
+  # The TCP port the web server listens on (1-65535).
+  # Make sure it is NOT the same port as your Minecraft server (usually 25565).
+  port: 8080
+
+  # Start the web server automatically when the plugin (re)loads?
+  auto-start: true
+
+  # Print every HTTP request to the server console (handy while developing).
+  log-requests: false
+
+  # Cross-Origin Resource Sharing - lets browser JavaScript from other
+  # sites talk to this server. Keep disabled unless you need it.
+  cors:
+    enabled: false
+    # "*" allows any site. Otherwise list origins, e.g. "https://example.com"
+    allowed-origins: "*"
+
+  # Serve the files inside the "Web" folder (plugins/JavalinMC/Web).
+  # Drop your index.html, css, js, images, etc. in there.
+  serve-web-folder: true
+
+  # URL path the Web folder is served from.
+  #   "/"   -> http://host:port/ shows your index.html
+  #   "/ui" -> http://host:port/ui/ ...
+  web-folder-context: "/"
+
+  # Pre-compress eligible static files (HTML, CSS, JS, JSON, text) so they can
+  # be served gzip-encoded without compressing on every request. Files larger
+  # than precompress-max-size are skipped (compressed on the fly by "compression"
+  # above, or served plain).
+  web-folder:
+    precompress: false
+    # Max file size that gets pre-compressed. Supports KB/MB/GB suffixes.
+    precompress-max-size: "10MB"
+
+  # ---------------------------------------------------------------------------
+  # Router behavior
+  # ---------------------------------------------------------------------------
+  # Context path prefix for all routes (leave empty for root).
+  # Example: "/api" makes every route start with /api.
+  context-path: ""
+
+  # Treat /path and /path/ as the same route.
+  ignore-trailing-slashes: false
+
+  # Treat /path//sub and /path/sub as the same route.
+  treat-multiple-slashes-as-slash: false
+
+  # Treat /PATH and /path as the same route (case-insensitive).
+  case-insensitive-routes: false
+
+  # Return 405 Method Not Allowed instead of 404 when a path exists but the
+  # HTTP method is not allowed (e.g. GET /api/info when only POST exists).
+  prefer-405-over-404: false
+
+  # ---------------------------------------------------------------------------
+  # Request / response behavior
+  # ---------------------------------------------------------------------------
+  # Maximum request body size that can be read into memory.
+  # Supports suffixes: KB, MB, GB. Plain numbers are bytes.
+  max-request-size: "1MB"
+
+  # Timeout in milliseconds for async requests.
+  # 0 means no timeout.
+  async-timeout: 30000
+
+  # Generate ETags for dynamic responses.
+  # Helps browsers cache responses efficiently.
+  generate-etags: false
+
+  # Throw an exception if Content-Type is missing or incorrect when parsing JSON.
+  strict-content-types: false
+
+  # Response compression: "none" or "gzip".
+  # Gzip reduces bandwidth for text-based responses (HTML, CSS, JS, JSON).
+  compression: gzip
+
+  # ---------------------------------------------------------------------------
+  # Server behavior (Jetty)
+  # ---------------------------------------------------------------------------
+  # HTTP status code returned when a request times out.
+  timeout-status: 408
+
+  # HTTP status code returned when the client aborts the connection.
+  client-abort-status: 499
+
+  # Hide the "Server" and "X-Powered-By" response headers so the exact Jetty
+  # version is not leaked to clients. Recommended for public-facing servers.
+  hide-server-version: true
+
+  # Handle blocking / async request work on Java 21 virtual threads instead of
+  # platform threads. Great for throughput when many handlers block (e.g. the
+  # proxy routes). Leave false if you are unsure.
+  use-virtual-threads: false
+
+  # Tune Jetty's worker thread pool so the web server cannot consume an
+  # unbounded number of OS threads on the Minecraft host. Disabled by default
+  # (Javalin's sensible defaults are used).
+  jetty:
+    thread-pool:
+      enabled: false
+      # Maximum number of concurrent request-handling threads.
+      max-threads: 200
+      # Threads kept alive even when idle (warm pool).
+      min-threads: 8
+      # How long an idle thread is kept before it is retired (milliseconds).
+      idle-timeout-ms: 60000
+
+  # ---------------------------------------------------------------------------
+  # Global response headers
+  # ---------------------------------------------------------------------------
+  # Adds security and utility headers to every response.
+  global-headers:
+    enabled: true
+    # Strict-Transport-Security tells browsers to always use HTTPS for this site.
+    hsts-enabled: true
+    # How long (in seconds) HSTS stays active. 31536000 = 1 year.
+    hsts-max-age: 31536000
+    # X-Frame-Options prevents clickjacking. Use DENY, SAMEORIGIN, or ALLOW-FROM uri.
+    x-frame-options: "DENY"
+    # X-Content-Type-Options prevents MIME-sniffing.
+    x-content-type-options: true
+    # Content-Security-Policy header. Leave empty to disable.
+    # Example: "default-src 'self'"
+    content-security-policy: ""
+
+  # ---------------------------------------------------------------------------
+  # Custom error pages
+  # ---------------------------------------------------------------------------
+  # When enabled, files in the Errors/ folder override built-in HTTP error pages.
+  # Create files like 404.html, 500.html, etc. for matched status codes.
+  custom-error-pages:
+    enabled: true
+    # Folder inside plugins/JavalinMC/ that holds custom error HTML files.
+    folder: "Errors"
+
+  # ---------------------------------------------------------------------------
+  # Single-page app (SPA) root
+  # ---------------------------------------------------------------------------
+  # Serve a single HTML file for any unmatched path under "/".
+  # Useful for Vue/React/Angular apps so that refresh and deep links work.
+  spa-root:
+    enabled: false
+    # The HTML file to serve (relative to the Web/ folder).
+    html-file: "index.html"
+
+  # ---------------------------------------------------------------------------
+  # Web plugins
+  # ---------------------------------------------------------------------------
+  # JavalinMC can load standard Javalin plugins (jars) into the shared web server.
+  # Drop jars into the folder below (plugins/JavalinMC/WebPlugins). Each jar must
+  # contain a class extending io.javalin.plugin.Plugin, declared via a
+  # META-INF/services/io.javalin.plugin.Plugin file (or the JavalinMC-WebPlugin
+  # manifest attribute).
+  load-web-plugins: true
+  web-plugins-folder: "WebPlugins"
+
+  # ---------------------------------------------------------------------------
+  # SSL / HTTPS
+  # ---------------------------------------------------------------------------
+  # When enabled, an HTTPS connector is opened on its own port (in addition to
+  # the plain HTTP port above). Pick a certificate provider below.
+  ssl:
+    # Turn on HTTPS.
+    enabled: false
+    # Port for the HTTPS connector (keep it different from "port" above).
+    port: 8443
+    # Keystore file (created inside plugins/JavalinMC/).
+    keystore: "keystore.pfx"
+    # Password for the keystore AND private key.
+    password: "changeit"
+
+    # Certificate provider: "selfsigned", "letsencrypt" or "custom".
+    #   selfsigned - generated locally, instant, but browsers warn (not trusted).
+    #   letsencrypt - real, free, publicly trusted certificate from Let's Encrypt.
+    #   custom     - use your own keystore as-is (e.g. a cert from any CA or a
+    #                Let's Encrypt cert you obtained yourself). No generation.
+    provider: "selfsigned"
+
+    # Type of the keystore file: "PKCS12" (default, .pfx/.p12) or "JKS".
+    # Used by all providers, especially "custom".
+    keystore-type: "PKCS12"
+
+    # ---- Let's Encrypt settings (used when provider: letsencrypt) ----
+    # The domain the certificate is for. Let's Encrypt does NOT issue for raw IP
+    # addresses, so this MUST be a real domain that points to this server.
+    domain: "example.com"
+    # Contact email for the Let's Encrypt account (used for expiry notices).
+    email: "admin@example.com"
+    # Use Let's Encrypt's staging server first (no rate limits, not trusted).
+    # Set to false once testing works, to get a real trusted certificate.
+    letsencrypt:
+      staging: true
+    # Port the ACME HTTP-01 challenge is served on. Let's Encrypt expects 80,
+    # and it must be reachable from the internet. Change only if you port-forward.
+    challenge-port: 80
+
+    # ---- Self-signed settings (used when provider: selfsigned) ----
+    # Auto-generate a certificate if the keystore is missing.
+    auto-generate: true
+    # Common Name for the self-signed certificate (domain or host).
+    common-name: "localhost"
+    # How many days the self-signed certificate stays valid.
+    validity-days: 365
+
+  # ---------------------------------------------------------------------------
+  # IP allowlist / blacklist
+  # ---------------------------------------------------------------------------
+  # Filter incoming requests by client IP. Choose a mode:
+  #   allowlist  -> only the listed IPs may connect (everyone else gets 403).
+  #   blacklist  -> listed IPs are blocked (everyone else is allowed).
+  # Supports single IPs ("192.168.1.5") and CIDR ranges ("10.0.0.0/8").
+  # When a reverse proxy is enabled (see below), the real client IP from
+  # X-Forwarded-For is used for these checks.
+  ip-filter:
+    enabled: false
+    mode: "blacklist"
+    allowlist: ["127.0.0.1"]
+    blacklist: []
+
+  # ---------------------------------------------------------------------------
+  # Maintenance mode
+  # ---------------------------------------------------------------------------
+  # When enabled, every request (except from exempt-ips) returns the message
+  # below with the configured status code. Useful during restarts/deploys.
+  maintenance:
+    enabled: false
+    message: "The server is currently under maintenance. Please try again later."
+    status: 503
+    # Content-Type for the message body, e.g. "text/plain" or "text/html".
+    content-type: "text/plain"
+    # IPs that bypass maintenance mode (e.g. your monitoring/admin host).
+    exempt-ips: ["127.0.0.1"]
+
+  # ---------------------------------------------------------------------------
+  # Reverse proxy / forwarded-header trust
+  # ---------------------------------------------------------------------------
+  # Enable this when JavalinMC sits behind a reverse proxy (nginx, Caddy,
+  # Cloudflare, ...). The X-Forwarded-For / X-Forwarded-Proto headers are then
+  # trusted to determine the real client IP and scheme.
+  #
+  # IMPORTANT: only list the IPs of proxies you control here. Setting "*" trusts
+  # forwarded headers from ANYONE, which lets clients spoof their IP and bypass
+  # IP filtering. Leave trusted-proxies empty to disable header trust entirely.
+  reverse-proxy:
+    enabled: false
+    trusted-proxies: ["127.0.0.1"]
+
+  # ---------------------------------------------------------------------------
+  # Built-in rate limiter
+  # ---------------------------------------------------------------------------
+  # Limits how many requests a single client IP may make per time window.
+  # Excess requests get HTTP 429 Too Many Requests. The limiter keys on the
+  # real client IP (respects the reverse-proxy setting above).
+  rate-limit:
+    enabled: false
+    # Max requests per client per time window.
+    requests: 100
+    # Window size: SECONDS, MINUTES, HOURS or DAYS.
+    time-unit: "MINUTES"
+
+  # ---------------------------------------------------------------------------
+  # Authentication & permissions
+  # ---------------------------------------------------------------------------
+  # A config-driven auth layer so routes can be protected without writing a
+  # plugin. Two credential types are supported and can be combined:
+  #
+  #   basic-auth   -> RFC 7617 HTTP Basic auth (username + password).
+  #   api-key      -> a key sent in a header (default X-API-Key) or query param
+  #                    "?api-key=...". Each key grants a set of permissions.
+  #
+  # protected-paths lists URL prefixes that require ANY valid credential.
+  # Individual endpoints can additionally require specific permissions through
+  # the WebPermissions helper (e.g. /api/metrics below).
+  auth:
+    enabled: false
+    # Header name used to read API keys (?api-key=... also works as a fallback).
+    api-key-header: "X-API-Key"
+    protected-paths: []
+    # HTTP Basic auth credentials.
+    basic:
+      enabled: false
+      username: "admin"
+      password: "changeit"
+    # API keys and the permissions they grant. "*" grants every permission.
+    # Example:
+    #   - key: "ab12cd34"
+    #     permissions: ["javalinmc.metrics"]
+    #   - key: "root-key"
+    #     permissions: ["*"]
+    keys: []
+
+  # ---------------------------------------------------------------------------
+  # Routes defined straight in config.yml
+  # ---------------------------------------------------------------------------
+  # Register simple static text routes, redirects and reverse-proxy rules
+  # without having to compile a Javalin plugin JAR.
+  routes:
+    # Static routes return a fixed body for a path.
+    # Example:
+    #   - path: "/ping"
+    #     method: "GET"
+    #     status: 200
+    #     content-type: "text/plain"
+    #     body: "pong"
+    static: []
+    # Redirects send the client to another URL.
+    # Example:
+    #   - from: "/old"
+    #     to: "/new"
+    #     permanent: true   # 301 when true, 302 when false
+    redirects: []
+    # Reverse-proxy rules forward matching requests to an upstream server and
+    # stream the response back. "strip-prefix" removes the matched path before
+    # forwarding (e.g. /api/upstream/users -> https://example.com/users).
+    # Example:
+    #   - path: "/api/upstream"
+    #     target: "https://example.com"
+    #     timeout-ms: 10000
+    #     strip-prefix: true
+    proxy: []
+
+  # ---------------------------------------------------------------------------
+  # Route overview endpoint
+  # ---------------------------------------------------------------------------
+  # Adds an HTML page (powered by Javalin's built-in RouteOverviewPlugin) that
+  # lists every registered route, its HTTP methods, and handler. Handy while
+  # developing or debugging. The page can expose your route layout, so it is
+  # gated by auth when requires-auth is true (any valid API key / basic-auth
+  # credential from the "auth" section above is accepted).
+  route-overview:
+    enabled: false
+    path: "/api/routes"
+    requires-auth: true
+
+  # ---------------------------------------------------------------------------
+  # Health check endpoint
+  # ---------------------------------------------------------------------------
+  # A tiny, unauthenticated JSON endpoint at /api/health that always returns
+  # {"status":"up","uptimeSeconds":...} with HTTP 200. Intended for uptime
+  # monitors and load balancers. It is always available when the server runs.
+  # (No configuration needed - documented here for discoverability.)
+
+  # ---------------------------------------------------------------------------
+  # Bukkit / Paper metrics endpoint
+  # ---------------------------------------------------------------------------
+  # Adds a JSON endpoint exposing useful server metrics (TPS, tick times,
+  # players, memory, worlds, entities, chunks, uptime). It is gated by a token
+  # so it is safe to expose: requests must supply the token via the configured
+  # api-key header (default X-API-Key) or ?api-key=... and the key must grant
+  # the "javalinmc.metrics" permission. Leave token blank to keep the default
+  # disabled behavior.
+  metrics:
+    enabled: false
+    path: "/api/metrics"
+    token: ""
+
+  # ---------------------------------------------------------------------------
+  # WebSocket echo / test endpoint
+  # ---------------------------------------------------------------------------
+  # A simple WebSocket endpoint that echoes back any message it receives. Handy
+  # for testing reverse-proxy / load-balancer WebSocket support.
+  websocket:
+    echo:
+      enabled: false
+      path: "/ws/echo"
+
+  # ---------------------------------------------------------------------------
+  # Graceful shutdown
+  # ---------------------------------------------------------------------------
+  # When the server stops (reload, /javalinmc stop, plugin disable), in-flight
+  # requests are given up to timeout-ms to finish before connections are forced
+  # closed. Use /javalinmc forcestop to bypass the drain and stop immediately.
+  graceful-shutdown:
+    enabled: true
+    timeout-ms: 30000

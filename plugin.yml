@@ -1,0 +1,28 @@
+name: JavalinMC
+version: 1.2.3
+main: net.javalinmc.javalinmc.JavalinMC
+api-version: 1.21
+author: Vextoly
+license: zlib
+description: Embed a Javalin web server inside your Minecraft server, serve a "Web" folder, and use automatic SSL.
+
+libraries:
+  - com.fasterxml.jackson.core:jackson-databind:2.21.2
+
+commands:
+  javalinmc:
+    description: Control the JavalinMC web server.
+    usage: /javalinmc <info|reload|start|stop|forcestop|plugins|clone|pull>
+    permission: javalinmc.use
+
+permissions:
+  javalinmc.use:
+    description: Allows using the /javalinmc command.
+    default: op
+  javalinmc.metrics:
+    description: >
+      Web permission token (NOT a player permission). Grant it to an API key in
+      config.yml (webserver.auth.keys[].permissions) to allow that key to read
+      the /api/metrics endpoint. Plugins gating routes should use
+      WebPermissions.requirePermission(ctx, "javalinmc.metrics").
+    default: op
